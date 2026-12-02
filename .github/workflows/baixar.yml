@@ -1,0 +1,22 @@
+name: baixar
+on:
+  workflow_dispatch:
+    inputs:
+      simbolo: {required: true, default: USATECHIDXUSD}
+jobs:
+  fatia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 290
+    strategy:
+      fail-fast: false
+      matrix:
+        fatia: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p out && ORCAMENTO_MIN=270 python3 baixar.py "${{ inputs.simbolo }}" ${{ matrix.fatia }} 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.simbolo }}-${{ matrix.fatia }}
+          path: out/
+          retention-days: 5
